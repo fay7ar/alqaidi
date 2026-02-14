@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>علي القايدي | خدمات السيارات المتكاملة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; scroll-behavior: smooth; }
+        .gradient-bg { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+        .clickable-card { cursor: pointer; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="fixed w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-blue-600">علي القايدي</div>
+            <div class="hidden md:flex space-x-reverse space-x-8">
+                <a href="#individuals" class="hover:text-blue-600 transition">خدمات الأفراد</a>
+                <a href="#business" class="hover:text-blue-600 transition">للمؤسسات</a>
+                <a href="#contact" class="bg-blue-600 text-white px-5 py-2 rounded-full hover:bg-blue-700 transition">تواصل معي</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="pt-32 pb-20 gradient-bg text-white">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">حلول متكاملة في عالم السيارات</h1>
+            <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">من العناية اليومية بسيارتك إلى إدارة ورش العمل الكبرى، نحن هنا لنقودك نحو التميز.</p>
+            <div class="flex justify-center gap-4">
+                <a href="#individuals" class="bg-blue-500 hover:bg-blue-600 px-8 py-3 rounded-lg font-bold">قسم الأفراد</a>
+                <a href="#business" class="bg-transparent border border-white hover:bg-white hover:text-blue-900 px-8 py-3 rounded-lg font-bold transition">قسم المؤسسات</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="individuals" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-16 underline decoration-blue-500 underline-offset-8">خدمات الأفراد (بريق & غيار)</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- بطاقات الأفراد توجه إلى رابط تمشي -->
+                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
+                    <div class="text-4xl mb-4">✨</div>
+                    <h3 class="text-xl font-bold mb-4">بريق لغسيل السيارات</h3>
+                    <p class="text-gray-600">خدمة غسيل احترافية تعيد لسيارتك لمعان الوكالة باستخدام أفضل المواد.</p>
+                </div>
+                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
+                    <div class="text-4xl mb-4">🛠️</div>
+                    <h3 class="text-xl font-bold mb-4">منصة غيار</h3>
+                    <p class="text-gray-600">بيع منتجات العناية بالسيارات وقطع الغيار الأصلية بضمان الجودة.</p>
+                </div>
+                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
+                    <div class="text-4xl mb-4">🔍</div>
+                    <h3 class="text-xl font-bold mb-4">مستشارك للشراء (تمشي)</h3>
+                    <p class="text-gray-600">نرافقك في رحلة شراء سيارتك، نفحص ونقيم لنضمن لك أفضل صفقة.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="business" class="py-20 bg-blue-50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-16 underline decoration-blue-900 underline-offset-8">خدمات المؤسسات والشركاء</h2>
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- بطاقات المؤسسات توجه إلى واتساب -->
+                <div onclick="window.open('https://wa.me/0928666754?text=السلام%20عليكم%2C%20أرغب%20في%20الانضمام%20إلى%20تطبيق%20مسارات%20لورش%20السيارات%20(طلب%20خدمة)', '_blank')" class="clickable-card bg-blue-900 text-white p-10 rounded-3xl relative overflow-hidden group">
+                    <h3 class="text-2xl font-bold mb-4">تطبيق مسارات (للورش)</h3>
+                    <p class="mb-6 opacity-80">امنح زبائنك القدرة على تتبع حالة سياراتهم لحظة بلحظة داخل ورشتك. انضم الآن لرقمنة أعمالك.</p>
+                    <button class="bg-white text-blue-900 px-6 py-2 rounded-full font-bold hover:bg-gray-200">طلب انضمام للورش</button>
+                </div>
+                <div onclick="window.open('https://wa.me/0928666754?text=السلام%20عليكم%2C%20أرغب%20في%20الانضمام%20كشريك%20في%20منصة%20غيار%20(طلب%20خدمة)', '_blank')" class="clickable-card bg-gray-800 text-white p-10 rounded-3xl relative overflow-hidden group">
+                    <h3 class="text-2xl font-bold mb-4">انضم لـ "غيار" (للتجار)</h3>
+                    <p class="mb-6 opacity-80">منصة كبرى لتجار قطع الغيار. اعرض منتجاتك ووسع نطاق مبيعاتك من خلالنا.</p>
+                    <button class="bg-blue-500 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-600">انضم كتاجر</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-white border-t py-10 text-center">
+        <p class="text-gray-500">© 2026 جميع الحقوق محفوظة لـ علي القايدي</p>
+        <div class="flex justify-center gap-6 mt-4">
+            
+        </div>
+    </footer>
+
+</body>
+</html>
