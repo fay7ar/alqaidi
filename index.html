@@ -3,88 +3,1797 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>علي القايدي | خدمات السيارات المتكاملة</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <title>شركة القايدي للخدمات الاستثمارية - نظام إدارة المهام</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+    <!-- خط Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        body { font-family: 'Tajawal', sans-serif; scroll-behavior: smooth; }
-        .gradient-bg { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
-        .clickable-card { cursor: pointer; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            direction: rtl;
+            color: #ffffff;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* شاشة تسجيل الدخول */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            color: #ffd700;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(255, 215, 0, 0.3);
+        }
+
+        .logo p {
+            color: #ffffff;
+            font-size: 1.2em;
+        }
+
+        .login-form {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #ffd700;
+        }
+
+        .login-form h2 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            font-size: 1.2em;
+            text-align: center;
+            letter-spacing: 5px;
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #ffed4a;
+            background: #1a1a1a;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #000000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: #ffed4a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: #2d3748;
+            color: #ffffff;
+            border: 1px solid #ffd700;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+            border-color: #ffed4a;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .success-message {
+            color: #28a745;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* الهيدر */
+        .header {
+            background: #1a1a1a;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.2);
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .header h1 {
+            color: #ffd700;
+            font-size: 1.5em;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* الحاويات */
+        .admin-container, .employee-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            border: 1px solid #ffd700;
+        }
+
+        /* التنقل */
+        .admin-nav, .employee-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1.1em;
+            color: #ffffff;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+
+        .nav-btn:hover {
+            background: #333;
+            color: #ffd700;
+        }
+
+        .nav-btn.active {
+            color: #ffd700;
+            border-bottom: 3px solid #ffd700;
+            background: #333;
+        }
+
+        /* الأقسام */
+        .admin-section, .employee-section {
+            display: none;
+        }
+
+        .admin-section.active, .employee-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 {
+            color: #ffd700;
+        }
+
+        /* النوافذ المنبثقة */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid #ffd700;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .modal-content input,
+        .modal-content textarea,
+        .modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ffd700;
+            border-radius: 5px;
+            font-family: 'Cairo', sans-serif;
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .modal-content textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* القوائم */
+        .list-container {
+            margin-top: 20px;
+        }
+
+        .list-item {
+            background: #000000;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .list-item:hover {
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+            transform: translateY(-2px);
+            border-color: #ffd700;
+        }
+
+        .list-item h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .list-item p {
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .badge-pending {
+            background: #ffc107;
+            color: #000000;
+        }
+
+        .badge-progress {
+            background: #17a2b8;
+            color: #ffffff;
+        }
+
+        .badge-completed {
+            background: #28a745;
+            color: #ffffff;
+        }
+
+        /* أدوات المحرر */
+        .editor-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #000000;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .tool-btn {
+            background: #1a1a1a;
+            border: 1px solid #ffd700;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+            color: #ffffff;
+        }
+
+        .tool-btn:hover {
+            background: #ffd700;
+            color: #000000;
+            border-color: #ffed4a;
+        }
+
+        .editor-area {
+            min-height: 400px;
+            border: 2px dashed #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #000000;
+        }
+
+        .editor-block {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            border: 1px solid #333;
+        }
+
+        .editor-block input,
+        .editor-block textarea,
+        .editor-block select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ffd700;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-family: 'Cairo', sans-serif;
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .editor-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .editor-table td,
+        .editor-table th {
+            border: 1px solid #333;
+            padding: 8px;
+        }
+
+        .editor-table input {
+            width: 100%;
+            border: 1px solid #ffd700;
+            background: #000000;
+            padding: 5px;
+            color: #ffffff;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ffd700;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #000000;
+        }
+
+        .notification-item:hover {
+            background: #1a1a1a;
+        }
+
+        .notification-item.unread {
+            background: #1a1a1a;
+            border-right: 4px solid #ffd700;
+        }
+
+        /* عرض تفاصيل المهمة */
+        .task-details {
+            padding: 20px;
+            background: #000000;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .task-details h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .content-block {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .content-block img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .content-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .content-table td,
+        .content-table th {
+            border: 1px solid #333;
+            padding: 10px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .content-table th {
+            background: #1a1a1a;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        /* أزرار متنوعة */
+        .btn-view {
+            background: #17a2b8;
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .btn-edit {
+            background: #007bff;
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+
+        /* استجابة للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .login-form {
+                width: 90%;
+                padding: 20px;
+            }
+            
+            .admin-container, .employee-container {
+                margin: 10px;
+                padding: 10px;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .employee-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .editor-tools {
+                flex-direction: column;
+            }
+            
+            .tool-btn {
+                width: 100%;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+                padding: 15px;
+            }
+        }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
-
-    <header class="fixed w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="text-2xl font-bold text-blue-600">علي القايدي</div>
-            <div class="hidden md:flex space-x-reverse space-x-8">
-                <a href="#individuals" class="hover:text-blue-600 transition">خدمات الأفراد</a>
-                <a href="#business" class="hover:text-blue-600 transition">للمؤسسات</a>
-                <a href="#contact" class="bg-blue-600 text-white px-5 py-2 rounded-full hover:bg-blue-700 transition">تواصل معي</a>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="logo">
+                <h1>شركة القايدي</h1>
+                <p>للخدمات الاستثمارية</p>
             </div>
-        </nav>
-    </header>
-
-    <section class="pt-32 pb-20 gradient-bg text-white">
-        <div class="container mx-auto px-6 text-center">
-            <h1 class="text-4xl md:text-6xl font-bold mb-6">حلول متكاملة في عالم السيارات</h1>
-            <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">من العناية اليومية بسيارتك إلى إدارة ورش العمل الكبرى، نحن هنا لنقودك نحو التميز.</p>
-            <div class="flex justify-center gap-4">
-                <a href="#individuals" class="bg-blue-500 hover:bg-blue-600 px-8 py-3 rounded-lg font-bold">قسم الأفراد</a>
-                <a href="#business" class="bg-transparent border border-white hover:bg-white hover:text-blue-900 px-8 py-3 rounded-lg font-bold transition">قسم المؤسسات</a>
+            <div class="login-form">
+                <h2>تسجيل الدخول</h2>
+                <input type="password" id="loginId" placeholder="أدخل الرقم التعريفي" maxlength="6" onkeypress="if(event.key === 'Enter') login()">
+                <button onclick="login()" class="btn-primary">دخول</button>
+                <p id="loginError" class="error-message"></p>
             </div>
         </div>
-    </section>
+    </div>
 
-    <section id="individuals" class="py-20">
-        <div class="container mx-auto px-6">
-            <h2 class="text-3xl font-bold text-center mb-16 underline decoration-blue-500 underline-offset-8">خدمات الأفراد (بريق & غيار)</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                <!-- بطاقات الأفراد توجه إلى رابط تمشي -->
-                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
-                    <div class="text-4xl mb-4">✨</div>
-                    <h3 class="text-xl font-bold mb-4">بريق لغسيل السيارات</h3>
-                    <p class="text-gray-600">خدمة غسيل احترافية تعيد لسيارتك لمعان الوكالة باستخدام أفضل المواد.</p>
-                </div>
-                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
-                    <div class="text-4xl mb-4">🛠️</div>
-                    <h3 class="text-xl font-bold mb-4">منصة غيار</h3>
-                    <p class="text-gray-600">بيع منتجات العناية بالسيارات وقطع الغيار الأصلية بضمان الجودة.</p>
-                </div>
-                <div onclick="window.open('https://fay7ar.github.io/timshe.ly/#', '_blank')" class="clickable-card bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 hover:transform hover:-translate-y-2 transition">
-                    <div class="text-4xl mb-4">🔍</div>
-                    <h3 class="text-xl font-bold mb-4">مستشارك للشراء (تمشي)</h3>
-                    <p class="text-gray-600">نرافقك في رحلة شراء سيارتك، نفحص ونقيم لنضمن لك أفضل صفقة.</p>
-                </div>
+    <!-- لوحة المدير -->
+    <div id="adminScreen" class="screen">
+        <header class="header">
+            <h1>لوحة تحكم المدير</h1>
+            <div class="employee-info">
+                <span style="color: #ffd700; font-weight: bold;">المدير العام</span>
+                <button onclick="logout()" class="btn-logout">تسجيل خروج</button>
             </div>
-        </div>
-    </section>
-
-    <section id="business" class="py-20 bg-blue-50">
-        <div class="container mx-auto px-6">
-            <h2 class="text-3xl font-bold text-center mb-16 underline decoration-blue-900 underline-offset-8">خدمات المؤسسات والشركاء</h2>
-            <div class="grid md:grid-cols-2 gap-12">
-                <!-- بطاقات المؤسسات توجه إلى واتساب -->
-                <div onclick="window.open('https://wa.me/0928666754?text=السلام%20عليكم%2C%20أرغب%20في%20الانضمام%20إلى%20تطبيق%20مسارات%20لورش%20السيارات%20(طلب%20خدمة)', '_blank')" class="clickable-card bg-blue-900 text-white p-10 rounded-3xl relative overflow-hidden group">
-                    <h3 class="text-2xl font-bold mb-4">تطبيق مسارات (للورش)</h3>
-                    <p class="mb-6 opacity-80">امنح زبائنك القدرة على تتبع حالة سياراتهم لحظة بلحظة داخل ورشتك. انضم الآن لرقمنة أعمالك.</p>
-                    <button class="bg-white text-blue-900 px-6 py-2 rounded-full font-bold hover:bg-gray-200">طلب انضمام للورش</button>
-                </div>
-                <div onclick="window.open('https://wa.me/0928666754?text=السلام%20عليكم%2C%20أرغب%20في%20الانضمام%20كشريك%20في%20منصة%20غيار%20(طلب%20خدمة)', '_blank')" class="clickable-card bg-gray-800 text-white p-10 rounded-3xl relative overflow-hidden group">
-                    <h3 class="text-2xl font-bold mb-4">انضم لـ "غيار" (للتجار)</h3>
-                    <p class="mb-6 opacity-80">منصة كبرى لتجار قطع الغيار. اعرض منتجاتك ووسع نطاق مبيعاتك من خلالنا.</p>
-                    <button class="bg-blue-500 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-600">انضم كتاجر</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer id="contact" class="bg-white border-t py-10 text-center">
-        <p class="text-gray-500">© 2026 جميع الحقوق محفوظة لـ علي القايدي</p>
-        <div class="flex justify-center gap-6 mt-4">
+        </header>
+        <div class="admin-container">
+            <nav class="admin-nav">
+                <button onclick="showAdminSection('employees', this)" class="nav-btn active">الموظفين</button>
+                <button onclick="showAdminSection('tasks', this)" class="nav-btn">المهام</button>
+                <button onclick="showAdminSection('reports', this)" class="nav-btn">التقارير</button>
+            </nav>
             
+            <!-- قسم الموظفين -->
+            <div id="employeesSection" class="admin-section active">
+                <div class="section-header">
+                    <h2>إدارة الموظفين</h2>
+                    <button onclick="showAddEmployeeForm()" class="btn-add">+ إضافة موظف جديد</button>
+                </div>
+                <div id="employeesList" class="list-container"></div>
+            </div>
+            
+            <!-- قسم المهام -->
+            <div id="tasksSection" class="admin-section">
+                <div class="section-header">
+                    <h2>إدارة المهام</h2>
+                    <button onclick="showAddTaskForm()" class="btn-add">+ إضافة مهمة</button>
+                </div>
+                <div id="tasksList" class="list-container"></div>
+            </div>
+            
+            <!-- قسم التقارير -->
+            <div id="reportsSection" class="admin-section">
+                <h2>تقارير الأداء</h2>
+                <div id="reportsContainer"></div>
+            </div>
         </div>
-    </footer>
+    </div>
 
+    <!-- لوحة الموظف -->
+    <div id="employeeScreen" class="screen">
+        <header class="header">
+            <h1>لوحة الموظف</h1>
+            <div class="employee-info">
+                <span id="employeeNameDisplay" style="color: #ffd700; font-weight: bold;"></span>
+                <button onclick="logout()" class="btn-logout">تسجيل خروج</button>
+            </div>
+        </header>
+        <div class="employee-container">
+            <nav class="employee-nav">
+                <button onclick="showEmployeeSection('myTasks', this)" class="nav-btn active">مهامي</button>
+                <button onclick="showEmployeeSection('taskEditor', this)" class="nav-btn">محرر المهام</button>
+                <button onclick="showEmployeeSection('notifications', this)" class="nav-btn">الإشعارات</button>
+            </nav>
+            
+            <!-- قسم مهامي -->
+            <div id="myTasksSection" class="employee-section active">
+                <h2 style="color: #ffd700; margin-bottom: 20px;">قائمة المهام</h2>
+                <div id="myTasksList" class="list-container"></div>
+            </div>
+            
+            <!-- قسم محرر المهام -->
+            <div id="taskEditorSection" class="employee-section">
+                <h2 style="color: #ffd700; margin-bottom: 20px;">محرر المهام</h2>
+                <div id="taskEditor">
+                    <select id="selectTask" onchange="loadTaskContent(this.value)" style="background: #000000; color: #ffffff; border: 1px solid #ffd700;">
+                        <option value="">اختر مهمة للتعديل</option>
+                    </select>
+                    <div class="editor-tools" id="editorTools" style="display: none;">
+                        <button onclick="addTextBlock()" class="tool-btn">📝 نص</button>
+                        <button onclick="addTable()" class="tool-btn">📊 جدول</button>
+                        <button onclick="addImage()" class="tool-btn">🖼️ صورة</button>
+                        <button onclick="addCheckbox()" class="tool-btn">☑️ خانة اختيار</button>
+                        <button onclick="addDropdown()" class="tool-btn">📋 قائمة منسدلة</button>
+                        <button onclick="addDatePicker()" class="tool-btn">📅 تاريخ</button>
+                        <button onclick="addFileUpload()" class="tool-btn">📁 رفع ملف</button>
+                    </div>
+                    <div id="editorContent" class="editor-area"></div>
+                    <button onclick="saveTaskProgress()" class="btn-primary" id="saveTaskBtn" style="display: none;">حفظ التقدم</button>
+                </div>
+            </div>
+            
+            <!-- قسم الإشعارات -->
+            <div id="notificationsSection" class="employee-section">
+                <h2 style="color: #ffd700; margin-bottom: 20px;">الإشعارات</h2>
+                <div id="notificationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة موظف -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <h3>إضافة موظف جديد</h3>
+            <input type="text" id="employeeName" placeholder="اسم الموظف">
+            <input type="text" id="employeeDepartment" placeholder="القسم">
+            <input type="text" id="employeePosition" placeholder="المنصب">
+            <button onclick="addEmployee()" class="btn-primary">إضافة</button>
+            <button onclick="hideAddEmployeeForm()" class="btn-secondary" style="margin-top: 10px;">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة مهمة -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <h3>إضافة مهمة جديدة</h3>
+            <select id="taskEmployee">
+                <option value="">اختر الموظف</option>
+            </select>
+            <input type="text" id="taskTitle" placeholder="عنوان المهمة">
+            <textarea id="taskDescription" placeholder="وصف المهمة"></textarea>
+            <input type="date" id="taskDeadline">
+            <select id="taskPriority">
+                <option value="عالية">عالية</option>
+                <option value="متوسطة" selected>متوسطة</option>
+                <option value="منخفضة">منخفضة</option>
+            </select>
+            <button onclick="addTask()" class="btn-primary">إضافة</button>
+            <button onclick="hideAddTaskForm()" class="btn-secondary" style="margin-top: 10px;">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة عرض تفاصيل المهمة -->
+    <div id="taskDetailsModal" class="modal">
+        <div class="modal-content">
+            <h3>تفاصيل المهمة</h3>
+            <div id="taskDetailsContent"></div>
+            <button onclick="closeTaskDetails()" class="btn-secondary" style="margin-top: 20px;">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // تكوين Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDqd_SmvUcCjrbmOjNohnU23HiS5pFA7XI",
+            authDomain: "alqaidi-co.firebaseapp.com",
+            databaseURL: "https://alqaidi-co-default-rtdb.firebaseio.com",
+            projectId: "alqaidi-co",
+            storageBucket: "alqaidi-co.firebasestorage.app",
+            messagingSenderId: "13273774902",
+            appId: "1:13273774902:web:947be24c1fdc18b1fe5197"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // مراجع قاعدة البيانات
+        const database = firebase.database();
+        const employeesRef = database.ref('employees');
+        const tasksRef = database.ref('tasks');
+        const notificationsRef = database.ref('notifications');
+        const storage = firebase.storage();
+
+        // ثوابت
+        const ADMIN_ID = '911911';
+
+        // متغيرات عامة
+        let currentUser = null;
+        let currentUserRole = null;
+        let currentTaskKey = null;
+        let taskContent = [];
+        let selectedEmployeeKey = null;
+
+        // دالة تسجيل الدخول
+        function login() {
+            const loginId = document.getElementById('loginId').value.trim();
+            const loginError = document.getElementById('loginError');
+            
+            if (!loginId || loginId.length !== 6) {
+                loginError.textContent = 'الرجاء إدخال الرقم التعريفي المكون من 6 أرقام';
+                return;
+            }
+            
+            // التحقق من المدير
+            if (loginId === ADMIN_ID) {
+                currentUser = { id: ADMIN_ID, role: 'admin' };
+                currentUserRole = 'admin';
+                showAdminDashboard();
+                return;
+            }
+            
+            // التحقق من الموظفين
+            employeesRef.orderByChild('employeeId').equalTo(loginId).once('value')
+                .then((snapshot) => {
+                    if (snapshot.exists()) {
+                        const employeeData = snapshot.val();
+                        const employeeKey = Object.keys(employeeData)[0];
+                        const employee = employeeData[employeeKey];
+                        
+                        currentUser = {
+                            ...employee,
+                            key: employeeKey,
+                            role: 'employee'
+                        };
+                        currentUserRole = 'employee';
+                        
+                        showEmployeeDashboard();
+                    } else {
+                        loginError.textContent = 'الرقم التعريفي غير صحيح';
+                    }
+                })
+                .catch((error) => {
+                    loginError.textContent = 'حدث خطأ في تسجيل الدخول';
+                    console.error('Login error:', error);
+                });
+        }
+
+        // دالة تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            currentUserRole = null;
+            currentTaskKey = null;
+            taskContent = [];
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginError').textContent = '';
+            showScreen('loginScreen');
+        }
+
+        // عرض الشاشة المناسبة
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // عرض لوحة المدير
+        function showAdminDashboard() {
+            showScreen('adminScreen');
+            loadAdminData();
+        }
+
+        // عرض لوحة الموظف
+        function showEmployeeDashboard() {
+            showScreen('employeeScreen');
+            document.getElementById('employeeNameDisplay').textContent = currentUser.name;
+            loadEmployeeData();
+        }
+
+        // تحميل بيانات المدير
+        function loadAdminData() {
+            loadEmployees();
+            loadAllTasks();
+            loadReports();
+        }
+
+        // عرض أقسام المدير
+        function showAdminSection(section, btn) {
+            document.querySelectorAll('.admin-nav .nav-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.admin-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            const sectionMap = {
+                'employees': 'employeesSection',
+                'tasks': 'tasksSection',
+                'reports': 'reportsSection'
+            };
+            
+            document.getElementById(sectionMap[section]).classList.add('active');
+        }
+
+        // عرض أقسام الموظف
+        function showEmployeeSection(section, btn) {
+            document.querySelectorAll('.employee-nav .nav-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.employee-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            const sectionMap = {
+                'myTasks': 'myTasksSection',
+                'taskEditor': 'taskEditorSection',
+                'notifications': 'notificationsSection'
+            };
+            
+            document.getElementById(sectionMap[section]).classList.add('active');
+        }
+
+        // إدارة الموظفين
+        function showAddEmployeeForm() {
+            document.getElementById('addEmployeeModal').classList.add('active');
+            document.getElementById('employeeName').value = '';
+            document.getElementById('employeeDepartment').value = '';
+            document.getElementById('employeePosition').value = '';
+        }
+
+        function hideAddEmployeeForm() {
+            document.getElementById('addEmployeeModal').classList.remove('active');
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('employeeName').value.trim();
+            const department = document.getElementById('employeeDepartment').value.trim();
+            const position = document.getElementById('employeePosition').value.trim();
+            
+            if (!name || !department || !position) {
+                alert('الرجاء ملء جميع الحقول');
+                return;
+            }
+            
+            const employeeId = generateEmployeeId();
+            
+            employeesRef.push({
+                employeeId: employeeId,
+                name: name,
+                department: department,
+                position: position,
+                createdAt: firebase.database.ServerValue.TIMESTAMP,
+                status: 'active'
+            }).then(() => {
+                alert(`تم إنشاء الموظف بنجاح\nالرقم التعريفي: ${employeeId}`);
+                hideAddEmployeeForm();
+                loadEmployees();
+            }).catch(error => {
+                console.error('Error adding employee:', error);
+                alert('حدث خطأ في إضافة الموظف');
+            });
+        }
+
+        function generateEmployeeId() {
+            let id;
+            do {
+                id = Math.floor(100000 + Math.random() * 900000).toString();
+            } while (id === ADMIN_ID);
+            return id;
+        }
+
+        function loadEmployees() {
+            const employeesList = document.getElementById('employeesList');
+            employeesList.innerHTML = '<p style="color: #cccccc;">جاري تحميل الموظفين...</p>';
+            
+            employeesRef.once('value').then(snapshot => {
+                if (snapshot.exists()) {
+                    let html = '';
+                    snapshot.forEach(childSnapshot => {
+                        const employee = childSnapshot.val();
+                        const employeeKey = childSnapshot.key;
+                        
+                        html += `
+                            <div class="list-item">
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                                    <div>
+                                        <h3>${employee.name}</h3>
+                                        <p><strong>القسم:</strong> ${employee.department}</p>
+                                        <p><strong>المنصب:</strong> ${employee.position}</p>
+                                        <p><strong>الرقم التعريفي:</strong> ${employee.employeeId}</p>
+                                        <p><strong>الحالة:</strong> ${employee.status === 'active' ? 'نشط' : 'غير نشط'}</p>
+                                    </div>
+                                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                        <button onclick="deleteEmployee('${employeeKey}')" class="btn-delete">حذف</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    employeesList.innerHTML = html || '<p style="color: #cccccc;">لا يوجد موظفين</p>';
+                    updateTaskEmployeeSelect(snapshot);
+                } else {
+                    employeesList.innerHTML = '<p style="color: #cccccc;">لا يوجد موظفين</p>';
+                }
+            });
+        }
+
+        function updateTaskEmployeeSelect(employeesSnapshot) {
+            const select = document.getElementById('taskEmployee');
+            select.innerHTML = '<option value="">اختر الموظف</option>';
+            
+            employeesSnapshot.forEach(childSnapshot => {
+                const employee = childSnapshot.val();
+                select.innerHTML += `<option value="${childSnapshot.key}">${employee.name} - ${employee.employeeId}</option>`;
+            });
+        }
+
+        function deleteEmployee(employeeKey) {
+            if (confirm('هل أنت متأكد من حذف هذا الموظف؟')) {
+                employeesRef.child(employeeKey).remove()
+                    .then(() => {
+                        alert('تم حذف الموظف بنجاح');
+                        loadEmployees();
+                    })
+                    .catch(error => {
+                        console.error('Error deleting employee:', error);
+                        alert('حدث خطأ في حذف الموظف');
+                    });
+            }
+        }
+
+        // إدارة المهام
+        function showAddTaskForm() {
+            document.getElementById('addTaskModal').classList.add('active');
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskDeadline').value = '';
+            document.getElementById('taskPriority').value = 'متوسطة';
+            loadEmployeesForTasks();
+        }
+
+        function hideAddTaskForm() {
+            document.getElementById('addTaskModal').classList.remove('active');
+        }
+
+        function loadEmployeesForTasks() {
+            employeesRef.once('value').then(snapshot => {
+                updateTaskEmployeeSelect(snapshot);
+            });
+        }
+
+        function addTask() {
+            const employeeKey = document.getElementById('taskEmployee').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const deadline = document.getElementById('taskDeadline').value;
+            const priority = document.getElementById('taskPriority').value;
+            
+            if (!employeeKey || !title || !description) {
+                alert('الرجاء ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            tasksRef.push({
+                employeeKey: employeeKey,
+                title: title,
+                description: description,
+                deadline: deadline,
+                priority: priority,
+                status: 'pending',
+                createdAt: firebase.database.ServerValue.TIMESTAMP,
+                updatedAt: firebase.database.ServerValue.TIMESTAMP,
+                content: [],
+                progress: 0
+            }).then(() => {
+                alert('تم إنشاء المهمة بنجاح');
+                hideAddTaskForm();
+                loadAllTasks();
+                sendNotification(employeeKey, title, 'new_task');
+            }).catch(error => {
+                console.error('Error adding task:', error);
+                alert('حدث خطأ في إنشاء المهمة');
+            });
+        }
+
+        function loadAllTasks() {
+            const tasksList = document.getElementById('tasksList');
+            tasksList.innerHTML = '<p style="color: #cccccc;">جاري تحميل المهام...</p>';
+            
+            tasksRef.once('value').then(snapshot => {
+                if (snapshot.exists()) {
+                    let html = '';
+                    const tasks = [];
+                    
+                    snapshot.forEach(childSnapshot => {
+                        tasks.push({
+                            key: childSnapshot.key,
+                            ...childSnapshot.val()
+                        });
+                    });
+                    
+                    tasks.sort((a, b) => b.createdAt - a.createdAt);
+                    
+                    tasks.forEach(task => {
+                        const statusBadge = getStatusBadge(task.status);
+                        
+                        html += `
+                            <div class="list-item">
+                                <h3>${task.title}</h3>
+                                <p>${task.description}</p>
+                                <p><strong>الموعد النهائي:</strong> ${task.deadline || 'غير محدد'}</p>
+                                <p><strong>الأولوية:</strong> ${task.priority || 'متوسطة'}</p>
+                                <p><strong>الحالة:</strong> <span class="${statusBadge.class}">${statusBadge.text}</span></p>
+                                <p><strong>نسبة الإنجاز:</strong></p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${task.progress || 0}%">${task.progress || 0}%</div>
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                    <button onclick="viewTaskDetails('${task.key}')" class="btn-view">عرض التفاصيل الكاملة</button>
+                                    <button onclick="deleteTask('${task.key}')" class="btn-delete">حذف</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    tasksList.innerHTML = html || '<p style="color: #cccccc;">لا توجد مهام</p>';
+                } else {
+                    tasksList.innerHTML = '<p style="color: #cccccc;">لا توجد مهام</p>';
+                }
+            });
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': { class: 'badge badge-pending', text: 'قيد الانتظار' },
+                'in_progress': { class: 'badge badge-progress', text: 'قيد التنفيذ' },
+                'completed': { class: 'badge badge-completed', text: 'مكتملة' }
+            };
+            
+            return badges[status] || badges.pending;
+        }
+
+        function deleteTask(taskKey) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                tasksRef.child(taskKey).remove()
+                    .then(() => {
+                        alert('تم حذف المهمة بنجاح');
+                        loadAllTasks();
+                    })
+                    .catch(error => {
+                        console.error('Error deleting task:', error);
+                        alert('حدث خطأ في حذف المهمة');
+                    });
+            }
+        }
+
+        // عرض تفاصيل المهمة الكاملة للمدير
+        function viewTaskDetails(taskKey) {
+            tasksRef.child(taskKey).once('value').then(snapshot => {
+                const task = snapshot.val();
+                if (task) {
+                    // الحصول على اسم الموظف
+                    employeesRef.child(task.employeeKey).once('value').then(empSnapshot => {
+                        const employee = empSnapshot.val();
+                        const employeeName = employee ? employee.name : 'غير معروف';
+                        
+                        const statusBadge = getStatusBadge(task.status);
+                        
+                        let html = `
+                            <div class="task-details">
+                                <h4>معلومات المهمة</h4>
+                                <p><strong>العنوان:</strong> ${task.title}</p>
+                                <p><strong>الوصف:</strong> ${task.description}</p>
+                                <p><strong>الموظف:</strong> ${employeeName}</p>
+                                <p><strong>الموعد النهائي:</strong> ${task.deadline || 'غير محدد'}</p>
+                                <p><strong>الأولوية:</strong> ${task.priority || 'متوسطة'}</p>
+                                <p><strong>الحالة:</strong> <span class="${statusBadge.class}">${statusBadge.text}</span></p>
+                                <p><strong>نسبة الإنجاز:</strong></p>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${task.progress || 0}%">${task.progress || 0}%</div>
+                                </div>
+                                <p><strong>آخر تحديث:</strong> ${new Date(task.updatedAt).toLocaleString('ar-SA')}</p>
+                            </div>
+                        `;
+                        
+                        // عرض محتوى المهمة
+                        if (task.content && task.content.length > 0) {
+                            html += '<h4 style="margin-top: 20px; color: #ffd700;">محتوى المهمة</h4>';
+                            
+                            task.content.forEach((block, index) => {
+                                html += renderTaskContentBlock(block, index);
+                            });
+                        } else {
+                            html += '<p style="margin-top: 20px; color: #cccccc;">لا يوجد محتوى بعد</p>';
+                        }
+                        
+                        document.getElementById('taskDetailsContent').innerHTML = html;
+                        document.getElementById('taskDetailsModal').classList.add('active');
+                    });
+                }
+            });
+        }
+
+        // عرض محتوى المهمة للمدير
+        function renderTaskContentBlock(block, index) {
+            let html = `<div class="content-block">`;
+            
+            switch(block.type) {
+                case 'text':
+                    html += `
+                        <h4 style="color: #ffd700;">نص:</h4>
+                        <p style="color: #ffffff;">${block.value || 'فارغ'}</p>
+                    `;
+                    break;
+                    
+                case 'table':
+                    html += `
+                        <h4 style="color: #ffd700;">جدول:</h4>
+                        <table class="content-table">
+                            ${renderTaskTable(block.value)}
+                        </table>
+                    `;
+                    break;
+                    
+                case 'image':
+                    html += `
+                        <h4 style="color: #ffd700;">صورة:</h4>
+                        ${block.value ? `<img src="${block.value}" alt="صورة المهمة" style="max-width: 100%;">` : '<p style="color: #cccccc;">لا توجد صورة</p>'}
+                    `;
+                    break;
+                    
+                case 'checkbox':
+                    html += `
+                        <h4 style="color: #ffd700;">خانة اختيار:</h4>
+                        <p style="color: #ffffff;"><strong>${block.label || 'خانة اختيار'}:</strong> ${block.value ? '✓ محدد' : '✗ غير محدد'}</p>
+                    `;
+                    break;
+                    
+                case 'dropdown':
+                    html += `
+                        <h4 style="color: #ffd700;">قائمة منسدلة:</h4>
+                        <p style="color: #ffffff;"><strong>القيمة المختارة:</strong> ${block.value || 'لم يتم الاختيار'}</p>
+                        <p style="color: #ffffff;"><strong>الخيارات المتاحة:</strong> ${block.options ? block.options.join('، ') : ''}</p>
+                    `;
+                    break;
+                    
+                case 'date':
+                    html += `
+                        <h4 style="color: #ffd700;">تاريخ:</h4>
+                        <p style="color: #ffffff;">${block.value || 'لم يتم تحديد تاريخ'}</p>
+                    `;
+                    break;
+                    
+                case 'file':
+                    html += `
+                        <h4 style="color: #ffd700;">ملف:</h4>
+                        ${block.value ? `<p style="color: #ffffff;"><strong>اسم الملف:</strong> ${block.fileName || block.value}</p>` : '<p style="color: #cccccc;">لا يوجد ملف مرفق</p>'}
+                    `;
+                    break;
+                    
+                default:
+                    html += `<p style="color: #cccccc;">نوع محتوى غير معروف</p>`;
+            }
+            
+            html += `</div>`;
+            
+            return html;
+        }
+
+        // عرض الجدول للمدير
+        function renderTaskTable(tableData) {
+            if (!tableData || tableData.length === 0) {
+                return '<tr><td style="color: #cccccc;">جدول فارغ</td></tr>';
+            }
+            
+            let html = '';
+            
+            // إنشاء رأس الجدول (اختياري)
+            if (tableData.length > 0) {
+                html += '<tr>';
+                for (let i = 0; i < tableData[0].length; i++) {
+                    html += `<th>عمود ${i + 1}</th>`;
+                }
+                html += '</tr>';
+            }
+            
+            // إنشاء صفوف الجدول
+            tableData.forEach(row => {
+                html += '<tr>';
+                row.forEach(cell => {
+                    html += `<td>${cell || ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            return html;
+        }
+
+        function closeTaskDetails() {
+            document.getElementById('taskDetailsModal').classList.remove('active');
+        }
+
+        // التقارير
+        function loadReports() {
+            const reportsContainer = document.getElementById('reportsContainer');
+            reportsContainer.innerHTML = '<p style="color: #cccccc;">جاري تحميل التقارير...</p>';
+            
+            Promise.all([
+                employeesRef.once('value'),
+                tasksRef.once('value')
+            ]).then(([employeesSnapshot, tasksSnapshot]) => {
+                const employeesCount = employeesSnapshot.numChildren();
+                const tasksCount = tasksSnapshot.numChildren();
+                
+                let completedTasks = 0;
+                let inProgressTasks = 0;
+                let pendingTasks = 0;
+                
+                tasksSnapshot.forEach(childSnapshot => {
+                    const task = childSnapshot.val();
+                    if (task.status === 'completed') completedTasks++;
+                    else if (task.status === 'in_progress') inProgressTasks++;
+                    else pendingTasks++;
+                });
+                
+                const completionRate = tasksCount > 0 ? Math.round((completedTasks / tasksCount) * 100) : 0;
+                
+                reportsContainer.innerHTML = `
+                    <div class="list-item">
+                        <h3>إحصائيات عامة</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div style="text-align: center; padding: 20px; background: #000000; border-radius: 10px; border: 1px solid #17a2b8;">
+                                <h4 style="color: #17a2b8;">الموظفين</h4>
+                                <p style="font-size: 2em; color: #17a2b8;">${employeesCount}</p>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: #000000; border-radius: 10px; border: 1px solid #28a745;">
+                                <h4 style="color: #28a745;">المهام المكتملة</h4>
+                                <p style="font-size: 2em; color: #28a745;">${completedTasks}</p>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: #000000; border-radius: 10px; border: 1px solid #ffd700;">
+                                <h4 style="color: #ffd700;">مهام قيد التنفيذ</h4>
+                                <p style="font-size: 2em; color: #ffd700;">${inProgressTasks}</p>
+                            </div>
+                            <div style="text-align: center; padding: 20px; background: #000000; border-radius: 10px; border: 1px solid #dc3545;">
+                                <h4 style="color: #dc3545;">مهام قيد الانتظار</h4>
+                                <p style="font-size: 2em; color: #dc3545;">${pendingTasks}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-item" style="margin-top: 20px;">
+                        <h3>نسبة الإنجاز الكلية</h3>
+                        <div class="progress-bar" style="height: 30px;">
+                            <div class="progress-fill" style="width: ${completionRate}%;">${completionRate}%</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // إرسال إشعار
+        function sendNotification(employeeKey, taskTitle, type) {
+            const notificationTypes = {
+                'new_task': 'مهمة جديدة',
+                'task_update': 'تحديث مهمة',
+                'task_completed': 'اكتمال مهمة'
+            };
+            
+            notificationsRef.push({
+                employeeKey: employeeKey,
+                title: notificationTypes[type] || 'إشعار',
+                message: `${notificationTypes[type] || 'إشعار'}: ${taskTitle}`,
+                read: false,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            });
+        }
+
+        // تحميل بيانات الموظف
+        function loadEmployeeData() {
+            loadMyTasks();
+            loadNotifications();
+            loadTasksForEditor();
+        }
+
+        // تحميل مهام الموظف
+        function loadMyTasks() {
+            const myTasksList = document.getElementById('myTasksList');
+            myTasksList.innerHTML = '<p style="color: #cccccc;">جاري تحميل المهام...</p>';
+            
+            tasksRef.orderByChild('employeeKey').equalTo(currentUser.key).once('value')
+                .then(snapshot => {
+                    if (snapshot.exists()) {
+                        let html = '';
+                        const tasks = [];
+                        
+                        snapshot.forEach(childSnapshot => {
+                            tasks.push({
+                                key: childSnapshot.key,
+                                ...childSnapshot.val()
+                            });
+                        });
+                        
+                        tasks.sort((a, b) => b.createdAt - a.createdAt);
+                        
+                        tasks.forEach(task => {
+                            const statusBadge = getStatusBadge(task.status);
+                            
+                            html += `
+                                <div class="list-item">
+                                    <h3>${task.title}</h3>
+                                    <p>${task.description}</p>
+                                    <p><strong>الموعد النهائي:</strong> ${task.deadline || 'غير محدد'}</p>
+                                    <p><strong>الأولوية:</strong> ${task.priority || 'متوسطة'}</p>
+                                    <p><strong>الحالة:</strong> <span class="${statusBadge.class}">${statusBadge.text}</span></p>
+                                    <p><strong>نسبة الإنجاز:</strong></p>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${task.progress || 0}%">${task.progress || 0}%</div>
+                                    </div>
+                                    <button onclick="openTaskInEditor('${task.key}')" class="btn-primary" style="margin-top: 10px;">فتح في المحرر</button>
+                                </div>
+                            `;
+                        });
+                        
+                        myTasksList.innerHTML = html || '<p style="color: #cccccc;">لا توجد مهام</p>';
+                    } else {
+                        myTasksList.innerHTML = '<p style="color: #cccccc;">لا توجد مهام</p>';
+                    }
+                });
+        }
+
+        // محرر المهام
+        function loadTasksForEditor() {
+            const selectTask = document.getElementById('selectTask');
+            selectTask.innerHTML = '<option value="">اختر مهمة للتعديل</option>';
+            
+            tasksRef.orderByChild('employeeKey').equalTo(currentUser.key).once('value')
+                .then(snapshot => {
+                    if (snapshot.exists()) {
+                        snapshot.forEach(childSnapshot => {
+                            const task = childSnapshot.val();
+                            if (task.status !== 'completed') {
+                                selectTask.innerHTML += `<option value="${childSnapshot.key}">${task.title}</option>`;
+                            }
+                        });
+                    }
+                });
+        }
+
+        function openTaskInEditor(taskKey) {
+            document.getElementById('selectTask').value = taskKey;
+            showEmployeeSection('taskEditor', document.querySelectorAll('.employee-nav .nav-btn')[1]);
+            loadTaskContent(taskKey);
+        }
+
+        function loadTaskContent(taskKey) {
+            if (!taskKey) {
+                document.getElementById('editorTools').style.display = 'none';
+                document.getElementById('saveTaskBtn').style.display = 'none';
+                document.getElementById('editorContent').innerHTML = '<p style="color: #cccccc;">اختر مهمة من القائمة أعلاه</p>';
+                return;
+            }
+            
+            currentTaskKey = taskKey;
+            const editorContent = document.getElementById('editorContent');
+            editorContent.innerHTML = '<p style="color: #cccccc;">جاري تحميل محتوى المهمة...</p>';
+            
+            tasksRef.child(taskKey).once('value').then(snapshot => {
+                const task = snapshot.val();
+                if (task) {
+                    taskContent = task.content || [];
+                    
+                    document.getElementById('editorTools').style.display = 'flex';
+                    document.getElementById('saveTaskBtn').style.display = 'block';
+                    
+                    if (taskContent.length > 0) {
+                        editorContent.innerHTML = '';
+                        taskContent.forEach((block, index) => {
+                            editorContent.innerHTML += renderEditorBlock(block, index);
+                        });
+                    } else {
+                        editorContent.innerHTML = '<p style="color: #cccccc;">لا يوجد محتوى بعد. استخدم الأدوات أعلاه لإضافة محتوى.</p>';
+                    }
+                    
+                    // تحديث حالة المهمة
+                    if (task.status === 'pending') {
+                        tasksRef.child(taskKey).update({
+                            status: 'in_progress',
+                            updatedAt: firebase.database.ServerValue.TIMESTAMP
+                        });
+                    }
+                }
+            });
+        }
+
+        function renderEditorBlock(block, index) {
+            let html = `<div class="editor-block" data-index="${index}">`;
+            
+            switch(block.type) {
+                case 'text':
+                    html += `
+                        <label style="color: #ffd700;"><strong>نص:</strong></label>
+                        <textarea onchange="updateBlockContent(${index}, 'value', this.value)" rows="3">${block.value || ''}</textarea>
+                    `;
+                    break;
+                    
+                case 'table':
+                    html += `
+                        <label style="color: #ffd700;"><strong>جدول:</strong></label>
+                        <table class="editor-table">
+                            ${renderTable(block.value, index)}
+                        </table>
+                        <button onclick="addTableRow(${index})" class="tool-btn">+ صف</button>
+                        <button onclick="addTableColumn(${index})" class="tool-btn">+ عمود</button>
+                    `;
+                    break;
+                    
+                case 'image':
+                    html += `
+                        <label style="color: #ffd700;"><strong>صورة:</strong></label>
+                        ${block.value ? `<img src="${block.value}" style="max-width: 200px; margin: 10px 0;">` : ''}
+                        <input type="file" accept="image/*" onchange="uploadImage(${index}, this)">
+                    `;
+                    break;
+                    
+                case 'checkbox':
+                    html += `
+                        <label style="color: #ffd700;"><strong>${block.label || 'خانة اختيار'}:</strong></label>
+                        <input type="checkbox" ${block.value ? 'checked' : ''} onchange="updateBlockContent(${index}, 'value', this.checked)" style="width: auto;">
+                    `;
+                    break;
+                    
+                case 'dropdown':
+                    html += `
+                        <label style="color: #ffd700;"><strong>قائمة منسدلة:</strong></label>
+                        <select onchange="updateBlockContent(${index}, 'value', this.value)">
+                            ${block.options ? block.options.map(opt => 
+                                `<option value="${opt}" ${block.value === opt ? 'selected' : ''}>${opt}</option>`
+                            ).join('') : ''}
+                        </select>
+                    `;
+                    break;
+                    
+                case 'date':
+                    html += `
+                        <label style="color: #ffd700;"><strong>تاريخ:</strong></label>
+                        <input type="date" value="${block.value || ''}" onchange="updateBlockContent(${index}, 'value', this.value)">
+                    `;
+                    break;
+                    
+                case 'file':
+                    html += `
+                        <label style="color: #ffd700;"><strong>ملف:</strong></label>
+                        <input type="file" onchange="uploadFile(${index}, this)">
+                        ${block.value ? `<p style="color: #cccccc;">الملف المرفق: ${block.fileName || 'ملف'}</p>` : ''}
+                    `;
+                    break;
+            }
+            
+            html += `
+                <button onclick="removeBlock(${index})" class="btn-delete" style="margin-top: 10px;">حذف العنصر</button>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function renderTable(tableData, blockIndex) {
+            if (!tableData) return '';
+            
+            let html = '';
+            tableData.forEach((row, rowIndex) => {
+                html += '<tr>';
+                row.forEach((cell, colIndex) => {
+                    html += `<td><input type="text" value="${cell}" onchange="updateTableCell(${blockIndex}, ${rowIndex}, ${colIndex}, this.value)"></td>`;
+                });
+                html += '</tr>';
+            });
+            
+            return html;
+        }
+
+        // إضافة عناصر للمحرر
+        function addTextBlock() {
+            if (!currentTaskKey) return;
+            taskContent.push({ type: 'text', value: '' });
+            saveContentToTask();
+        }
+
+        function addTable() {
+            if (!currentTaskKey) return;
+            taskContent.push({
+                type: 'table',
+                value: [['', ''], ['', '']]
+            });
+            saveContentToTask();
+        }
+
+        function addImage() {
+            if (!currentTaskKey) return;
+            taskContent.push({ type: 'image', value: '' });
+            saveContentToTask();
+        }
+
+        function addCheckbox() {
+            if (!currentTaskKey) return;
+            taskContent.push({
+                type: 'checkbox',
+                value: false,
+                label: 'خانة اختيار جديدة'
+            });
+            saveContentToTask();
+        }
+
+        function addDropdown() {
+            if (!currentTaskKey) return;
+            const options = prompt('أدخل الخيارات مفصولة بفواصل:', 'خيار 1,خيار 2,خيار 3');
+            
+            if (options) {
+                taskContent.push({
+                    type: 'dropdown',
+                    value: '',
+                    options: options.split(',').map(opt => opt.trim())
+                });
+                saveContentToTask();
+            }
+        }
+
+        function addDatePicker() {
+            if (!currentTaskKey) return;
+            taskContent.push({ type: 'date', value: '' });
+            saveContentToTask();
+        }
+
+        function addFileUpload() {
+            if (!currentTaskKey) return;
+            taskContent.push({ type: 'file', value: '', fileName: '' });
+            saveContentToTask();
+        }
+
+        // حفظ المحتوى
+        function saveContentToTask() {
+            if (!currentTaskKey) return;
+            
+            tasksRef.child(currentTaskKey).update({
+                content: taskContent,
+                updatedAt: firebase.database.ServerValue.TIMESTAMP,
+                status: 'in_progress'
+            }).then(() => {
+                loadTaskContent(currentTaskKey);
+                loadMyTasks();
+            });
+        }
+
+        function updateBlockContent(index, field, value) {
+            if (!currentTaskKey) return;
+            if (taskContent[index]) {
+                taskContent[index][field] = value;
+                saveContentToTask();
+            }
+        }
+
+        function removeBlock(index) {
+            if (!currentTaskKey) return;
+            taskContent.splice(index, 1);
+            saveContentToTask();
+        }
+
+        function addTableRow(blockIndex) {
+            if (!currentTaskKey) return;
+            if (taskContent[blockIndex] && taskContent[blockIndex].type === 'table') {
+                const table = taskContent[blockIndex].value;
+                const newRow = table[0].map(() => '');
+                table.push(newRow);
+                saveContentToTask();
+            }
+        }
+
+        function addTableColumn(blockIndex) {
+            if (!currentTaskKey) return;
+            if (taskContent[blockIndex] && taskContent[blockIndex].type === 'table') {
+                const table = taskContent[blockIndex].value;
+                table.forEach(row => row.push(''));
+                saveContentToTask();
+            }
+        }
+
+        function updateTableCell(blockIndex, rowIndex, colIndex, value) {
+            if (!currentTaskKey) return;
+            if (taskContent[blockIndex] && taskContent[blockIndex].type === 'table') {
+                if (taskContent[blockIndex].value[rowIndex]) {
+                    taskContent[blockIndex].value[rowIndex][colIndex] = value;
+                    saveContentToTask();
+                }
+            }
+        }
+
+        // رفع الملفات والصور
+        function uploadImage(blockIndex, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                updateBlockContent(blockIndex, 'value', e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadFile(blockIndex, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            updateBlockContent(blockIndex, 'value', file.name);
+            updateBlockContent(blockIndex, 'fileName', file.name);
+        }
+
+        // حفظ تقدم المهمة
+        function saveTaskProgress() {
+            if (!currentTaskKey) {
+                alert('الرجاء اختيار مهمة أولاً');
+                return;
+            }
+            
+            // حساب نسبة الإنجاز
+            const completedItems = taskContent.filter(item => item.value).length;
+            const totalItems = taskContent.length;
+            const progress = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+            
+            tasksRef.child(currentTaskKey).update({
+                updatedAt: firebase.database.ServerValue.TIMESTAMP,
+                status: progress === 100 ? 'completed' : 'in_progress',
+                progress: progress
+            }).then(() => {
+                alert('تم حفظ التقدم بنجاح');
+                loadMyTasks();
+                loadTasksForEditor();
+            });
+        }
+
+        // الإشعارات
+        function loadNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            notificationsList.innerHTML = '<p style="color: #cccccc;">جاري تحميل الإشعارات...</p>';
+            
+            notificationsRef.orderByChild('employeeKey').equalTo(currentUser.key)
+                .limitToLast(20).once('value')
+                .then(snapshot => {
+                    if (snapshot.exists()) {
+                        let html = '';
+                        const notifications = [];
+                        
+                        snapshot.forEach(childSnapshot => {
+                            notifications.push({
+                                key: childSnapshot.key,
+                                ...childSnapshot.val()
+                            });
+                        });
+                        
+                        notifications.reverse().forEach(notification => {
+                            html += `
+                                <div class="notification-item ${notification.read ? '' : 'unread'}" onclick="markNotificationRead('${notification.key}')">
+                                    <h3 style="color: #ffd700;">${notification.title}</h3>
+                                    <p style="color: #cccccc;">${notification.message}</p>
+                                    <p style="font-size: 0.9em; color: #718096;">
+                                        ${new Date(notification.createdAt).toLocaleString('ar-SA')}
+                                    </p>
+                                </div>
+                            `;
+                        });
+                        
+                        notificationsList.innerHTML = html || '<p style="color: #cccccc;">لا توجد إشعارات</p>';
+                    } else {
+                        notificationsList.innerHTML = '<p style="color: #cccccc;">لا توجد إشعارات</p>';
+                    }
+                });
+        }
+
+        function markNotificationRead(notificationKey) {
+            notificationsRef.child(notificationKey).update({ read: true })
+                .then(() => {
+                    loadNotifications();
+                });
+        }
+
+        // إغلاق النوافذ عند النقر خارجها
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
