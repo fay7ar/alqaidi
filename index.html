@@ -795,7 +795,6 @@
 
         // ثوابت
         const ADMIN_ID = '911911';
-        const SESSION_KEY = 'alqaidi_employee_session';
 
         // متغيرات عامة
         let currentUser = null;
@@ -803,68 +802,6 @@
         let currentTaskKey = null;
         let taskContent = [];
         let selectedEmployeeKey = null;
-
-        // دالة حفظ جلسة الموظف
-        function saveEmployeeSession(employeeData) {
-            localStorage.setItem(SESSION_KEY, JSON.stringify({
-                employeeId: employeeData.employeeId,
-                name: employeeData.name,
-                key: employeeData.key,
-                department: employeeData.department,
-                position: employeeData.position,
-                savedAt: new Date().getTime()
-            }));
-        }
-
-        // دالة استرجاع جلسة الموظف
-        function getEmployeeSession() {
-            const sessionData = localStorage.getItem(SESSION_KEY);
-            if (sessionData) {
-                try {
-                    return JSON.parse(sessionData);
-                } catch (error) {
-                    console.error('Error parsing session:', error);
-                    return null;
-                }
-            }
-            return null;
-        }
-
-        // دالة حذف جلسة الموظف
-        function clearEmployeeSession() {
-            localStorage.removeItem(SESSION_KEY);
-        }
-
-        // دالة التحقق من الجلسة المحفوظة عند تحميل الصفحة
-        function checkSavedSession() {
-            const savedSession = getEmployeeSession();
-            if (savedSession && savedSession.employeeId && savedSession.employeeId !== ADMIN_ID) {
-                // التحقق من أن الموظف ما زال موجوداً في قاعدة البيانات
-                employeesRef.orderByChild('employeeId').equalTo(savedSession.employeeId).once('value')
-                    .then((snapshot) => {
-                        if (snapshot.exists()) {
-                            const employeeData = snapshot.val();
-                            const employeeKey = Object.keys(employeeData)[0];
-                            const employee = employeeData[employeeKey];
-                            
-                            currentUser = {
-                                ...employee,
-                                key: employeeKey,
-                                role: 'employee'
-                            };
-                            currentUserRole = 'employee';
-                            
-                            showEmployeeDashboard();
-                        } else {
-                            // الموظف لم يعد موجوداً، حذف الجلسة
-                            clearEmployeeSession();
-                        }
-                    })
-                    .catch((error) => {
-                        console.error('Error checking session:', error);
-                    });
-            }
-        }
 
         // دالة تسجيل الدخول
         function login() {
@@ -899,12 +836,6 @@
                         };
                         currentUserRole = 'employee';
                         
-                        // حفظ جلسة الموظف
-                        saveEmployeeSession({
-                            ...employee,
-                            key: employeeKey
-                        });
-                        
                         showEmployeeDashboard();
                     } else {
                         loginError.textContent = 'الرقم التعريفي غير صحيح';
@@ -918,9 +849,6 @@
 
         // دالة تسجيل الخروج
         function logout() {
-            // حذف جلسة الموظف عند تسجيل الخروج
-            clearEmployeeSession();
-            
             currentUser = null;
             currentUserRole = null;
             currentTaskKey = null;
@@ -1106,7 +1034,8 @@
             }
         }
 
-        // إدارة المهام        function showAddTaskForm() {
+        // إدارة المهام
+        function showAddTaskForm() {
             document.getElementById('addTaskModal').classList.add('active');
             document.getElementById('taskTitle').value = '';
             document.getElementById('taskDescription').value = '';
@@ -1864,11 +1793,6 @@
                     this.classList.remove('active');
                 }
             });
-        });
-
-        // التحقق من الجلسة المحفوظة عند تحميل الصفحة
-        window.addEventListener('load', function() {
-            checkSavedSession();
         });
     </script>
 </body>
